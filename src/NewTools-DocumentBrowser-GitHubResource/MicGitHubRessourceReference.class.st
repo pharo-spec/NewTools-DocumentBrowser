@@ -112,8 +112,7 @@ MicGitHubRessourceReference >> githubPathLookup [
 			detect: [ :elem | (elem at: #path) = segment ]) at: #url.
 		request := request withoutPrefix: 'https://api.github.com/'.
 		 ].
-	response := STONJSON fromString: (ZnEasy get: ('https://api.github.com/',request) )entity contents.
-	^ response
+	^ self githubApi get: request
 ]
 
 { #category : 'private' }
