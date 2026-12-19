@@ -14,8 +14,14 @@ Class {
 { #category : 'api - accessing' }
 MicGitHubAPITest >> ensureApi: anInteger for: aFullBlockClosure [ 
 	api class apiCallsRemaining >= anInteger 
-		ifTrue: [ aFullBlockClosure value ]
-		ifFalse: [ self skip: 'Rate limit exhaused' ]
+		ifTrue: [
+			[ aFullBlockClosure value ]
+				on: IceGitHubError
+				do: [ :error |
+					(error messageText includesSubstring: 'rate limit' caseSensitive: false)
+						ifTrue: [ self skip: 'Rate limit exhausted' ]
+						ifFalse: [ error pass ] ] ]
+		ifFalse: [ self skip: 'Rate limit exhausted' ]
 ]
 
 { #category : 'running' }
