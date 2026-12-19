@@ -127,6 +127,31 @@ MicGitHubRessourceReferenceTest >> testExtractMicrodownDocReferencesFrom [
 ]
 
 { #category : 'tests' }
+MicGitHubRessourceReferenceTest >> testGithubPathLookupUsesApiCache [
+	| originalCache mockCache uri ref blobUrl |
+	originalCache := MicGitHubAPI cache.
+	mockCache := LRUCache new maximumWeight: 10; yourself.
+	blobUrl := 'https://api.github.com/repos/JohnDoe/Calculator/git/blobs/abc123'.
+	mockCache
+		at: 'repos/johndoe/Calculator/git/trees/devBranch'
+		put: ({
+			'tree' -> {
+				{
+					'path' -> 'readme.md'.
+					'type' -> 'blob'.
+					'url' -> blobUrl } asDictionary } } asDictionary).
+	mockCache
+		at: (blobUrl withoutPrefix: 'https://api.github.com/')
+		put: ({ 'content' -> 'IyBIZWxsbw==' } asDictionary).
+	[
+		MicGitHubAPI cache: mockCache.
+		uri := 'github://JohnDoe/Calculator:devBranch/readme.md'.
+		ref := MicResourceReference fromUri: uri.
+		self assert: ref contents equals: '# Hello'
+	] ensure: [ MicGitHubAPI cache: originalCache ]
+]
+
+{ #category : 'tests' }
 MicGitHubRessourceReferenceTest >> testGithubTreesApiRequest [
 	|uri ref|
 	uri := 'github://JohnDoe/Calculator:devBranch/path/to/docs'.
