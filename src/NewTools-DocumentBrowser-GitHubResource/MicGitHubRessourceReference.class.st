@@ -162,16 +162,17 @@ MicGitHubRessourceReference >> project [
 { #category : 'accessing' }
 MicGitHubRessourceReference >> uri: docUri [
 	"I assume docUri to be a ZnURI on the form: github://user/project[:branch][/pathToDoc]"
-	| projectAndBranch |
+	| projectAndBranch pathSegments |
 	super uri: docUri.
 	user := docUri host.
-	projectAndBranch := docUri segments first splitOn: ':'.
+	pathSegments := docUri segments reject: [ :each | each = $/ or: [ each isEmpty ] ].
+	projectAndBranch := pathSegments first splitOn: ':'.
 	project := projectAndBranch first.
-	branch := projectAndBranch size > 1 
+	branch := projectAndBranch size > 1
 		ifTrue: [ projectAndBranch second ]
 		ifFalse: [ self lookupDefaultBranch ].
-	docFolder := docUri segments size > 1 
-		ifTrue: [ docUri segments allButFirst asArray]
+	docFolder := pathSegments size > 1
+		ifTrue: [ pathSegments allButFirst asArray ]
 		ifFalse: [ #() ]
 ]
 

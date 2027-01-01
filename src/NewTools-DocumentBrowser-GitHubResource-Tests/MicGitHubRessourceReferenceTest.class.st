@@ -222,3 +222,19 @@ MicGitHubRessourceReferenceTest >> testUri_defaultPath [
 	
 	self assert: ref docFolder equals: #()
 ]
+
+{ #category : 'tests' }
+MicGitHubRessourceReferenceTest >> testUriWithTrailingSlash [
+
+	| ref rootRef |
+	ref := MicGitHubRessourceReference new uri: 'github://olekscode/Blog:main/posts/' asZnUrl.
+	self assert: ref user equals: 'olekscode'.
+	self assert: ref project equals: 'Blog'.
+	self assert: ref branch equals: 'main'.
+	self assert: ref docFolder equals: #( 'posts' ).
+
+	rootRef := MicGitHubRessourceReference new uri: 'github://olekscode/Blog:main/' asZnUrl.
+	self assert: rootRef project equals: 'Blog'.
+	self assert: rootRef branch equals: 'main'.
+	self assert: rootRef docFolder equals: #( )
+]
