@@ -222,3 +222,27 @@ MicGitHubRessourceReferenceTest >> testUri_defaultPath [
 	
 	self assert: ref docFolder equals: #()
 ]
+
+{ #category : 'tests' }
+MicGitHubRessourceReferenceTest >> testContentsReturnsErrorMessageWhenLookupFails [
+
+	| subCls ref |
+	subCls := MicGitHubRessourceReference newAnonymousSubclass.
+	subCls compile: 'githubApi ^ self'.
+	subCls compile: 'get: aRequest Error signal: ''offline'''.
+	ref := subCls new uri: 'github://pharo-spec/NewTools-DocumentBrowser:Pharo15' asZnUrl; yourself.
+
+	self assert: (ref contents beginsWith: 'Could not get information from "repos/pharo-spec/NewTools-DocumentBrowser/git/trees/Pharo15"')
+]
+
+{ #category : 'tests' }
+MicGitHubRessourceReferenceTest >> testLoadChildrenReturnsEmptyArrayWhenLookupFails [
+
+	| subCls ref |
+	subCls := MicGitHubRessourceReference newAnonymousSubclass.
+	subCls compile: 'githubApi ^ self'.
+	subCls compile: 'get: aRequest Error signal: ''offline'''.
+	ref := subCls new uri: 'github://pharo-spec/NewTools-DocumentBrowser:Pharo15' asZnUrl; yourself.
+
+	self assert: ref loadChildren equals: #()
+]

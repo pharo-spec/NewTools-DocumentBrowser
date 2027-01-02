@@ -63,9 +63,10 @@ MicGitHubRessourceReference >> contents [
 	"This is inefficient, but can be done"
 	| response content |
 	response := self githubPathLookup.
-	content := response 
-		at: #content 
-		ifAbsent: [^ 'I am a directory and has no contents'].
+	response at: 'error' ifPresent: [ :err | ^ err ].
+	content := response
+		at: #content
+		ifAbsent: [ ^ 'I am a directory and has no contents' ].
 	^ content base64Decoded asString
 ]
 
@@ -106,13 +107,15 @@ MicGitHubRessourceReference >> githubPathLookup [
 	"I return the response object from the trees api - see https://docs.github.com/en/rest/reference/git#get-a-tree"
 	| request response |
 	request := self githubTreesApiRequest.
-	self docFolder do: [ :segment |
-		response := self githubApi get: request.
-		request := ((response at: #tree) 
-			detect: [ :elem | (elem at: #path) = segment ]) at: #url.
-		request := request withoutPrefix: 'https://api.github.com/'.
-		 ].
-	^ self githubApi get: request
+	^ [
+		self docFolder do: [ :segment |
+			response := self githubApi get: request.
+			request := ((response at: #tree)
+				detect: [ :elem | (elem at: #path) = segment ]) at: #url.
+			request := request withoutPrefix: 'https://api.github.com/' ].
+		self githubApi get: request ]
+		on: Error
+		do: [ { ('error' -> ('Could not get information from "' , request asString , '"')) } asDictionary ]
 ]
 
 { #category : 'private' }
@@ -124,12 +127,16 @@ MicGitHubRessourceReference >> githubTreesApiRequest [
 
 { #category : 'accessing' }
 MicGitHubRessourceReference >> loadChildren [
-	children 
-		ifNil:[ | response folders microdownDocs|
+	children ifNil: [
+		[
+			| response folders microdownDocs |
 			response := self githubPathLookup.
+			response at: 'error' ifPresent: [ ^ children := #() ].
 			folders := self extractFolderReferencesFrom: response.
 			microdownDocs := self extractMicrodownDocReferencesFrom: response.
-			children := folders , microdownDocs].
+			children := folders , microdownDocs ]
+			on: Error
+			do: [ children := #() ] ].
 	^ children
 ]
 
