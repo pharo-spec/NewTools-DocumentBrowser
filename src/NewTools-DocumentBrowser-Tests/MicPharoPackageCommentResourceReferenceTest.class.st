@@ -73,10 +73,12 @@ MicPharoPackageCommentResourceReferenceTest >> testLoadDirectory_emptyPrefix [
 
 	| dir prefixes |
 	dir := 'comment://package/' asMicResourceReference loadChildren.
-	self assert: (dir size between: 100 and: 200).
-	"check that four known prefises are in the found set."
 	prefixes := dir collect: [ :ref | ref packageName ].
-	self assertEmpty: #( AST Collections Refactoring Iceberg ) \ prefixes.
+	self assertCollection: prefixes hasSameElements: (PackageOrganizer default packages
+			 reject: [ :package | package name beginsWith: 'BaselineOf' ]
+			 thenCollect: [ :package | package name copyUpTo: $- ]) asSet.
+	"check that four known prefises are in the found set."
+	self assertEmpty: #( AST Collections Refactoring Microdown ) \ prefixes.
 	self assert: (prefixes noneSatisfy: [ :prefix | prefix includes: $- ])
 ]
 
