@@ -15,3 +15,12 @@ MicrodownSpecComponentTest >> testComponent [
 	self assert: comp mdPresenter text asString trim equals: 'Header 2'.
 	comp window close
 ]
+
+{ #category : 'tests' }
+MicrodownSpecComponentTest >> testOpen [
+
+	| window |
+	window := MicrodownSpecComponentForTest open.
+	[ self assert: window isOpen ]
+		ensure: [ window close ]
+]

@@ -24,8 +24,7 @@ MicrodownSpecComponentForTest class >> defaultLayout [
 { #category : 'specs' }
 MicrodownSpecComponentForTest class >> open [
 	<script>
-	<ignoreNotImplementedSelectors: #( openWithSpec )>
-	self new openWithSpec
+	^ self new open
 ]
 
 { #category : 'accessing' }
